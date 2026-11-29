@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PakCargoHub · Cargo & Freight Marketplace</title>
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-dark: #093621;
+      --primary-light: #e9f5ee;
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #14211b;
+      --muted: #5c6f66;
+      --border: #dce6e0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.15rem; color: var(--primary); }
+    .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button, select, input {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--primary); border-color: var(--primary); }
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { font-size: 1.7rem; margin-bottom: 8px; }
+    .hero p { opacity: 0.92; margin-bottom: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+    .stat-box { background: rgba(255,255,255,0.12); padding: 12px; border-radius: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .vehicle-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vehicle-card.selected { border-color: var(--primary); background: var(--primary-light); }
+    .badge { display: inline-block; background: var(--primary-light); color: var(--primary); padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; }
+    .form-group input, .form-group select { width: 100%; }
+    .hidden { display: none !important; }
+    footer {
+      background: var(--primary-dark);
+      color: #dcebe3;
+      padding: 20px 16px;
+      margin-top: 28px;
+      font-size: 0.88rem;
+    }
+    .footer-inner { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    .status-msg { padding: 10px 12px; border-radius: 10px; background: var(--primary-light); color: var(--primary-dark); margin-bottom: 12px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🚛 PakCargoHub</div>
+  <div class="nav-actions">
+    <button class="btn-outline" onclick="toggleLang()" id="langBtn">اردو</button>
+    <button class="btn-outline" onclick="showSection('homeSec')">Home</button>
+    <button class="btn-primary" onclick="showSection('bookSec')">Book a truck</button>
+    <button class="btn-outline" onclick="showSection('bookingsSec')">My bookings</button>
+    <button class="btn-outline" onclick="showSection('driverSec')">Driver panel</button>
+    <button class="btn-outline" id="authNavBtn" onclick="openAuthModal()">Sign up</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="statusBanner" class="status-msg hidden"></div>
+
+  <!-- HOME SECTION -->
+  <section id="homeSec">
+    <div class="hero">
+      <span class="badge" style="background:#fff;color:#0f5132;margin-bottom:8px;">Cargo Vehicles Only · No Parcel Service</span>
+      <h1 id="heroTitle">Your fare. Your truck.</h1>
+      <p id="heroDesc">Select your cargo vehicle inDrive-style, set your fare offer, get driver offers, pay cash on delivery, and pay only 2.5% commission on completed trips.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-primary" style="background:#fff;color:#0f5132;" onclick="showSection('bookSec')">Book a truck</button>
+        <button class="btn-outline" style="color:#fff;border-color:#fff;background:transparent;" onclick="showSection('driverSec')">Driver panel</button>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><strong>15</strong><div>Cargo Vehicles</div></div>
+        <div class="stat-box"><strong>2.5%</strong><div>Commission (Completed only)</div></div>
+        <div class="stat-box"><strong>Cash</strong><div>Direct to Driver</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:12px;">All Cargo Vehicles (15 Types)</h2>
+      <div id="vehiclesGrid" class="grid"></div>
+    </div>
+  </section>
+
+  <!-- BOOK A TRUCK (inDrive-style: vehicle selection + fare, NO weight) -->
+  <section id="bookSec" class="hidden">
+    <div class="card">
+      <h2 style="margin-bottom:12px;">Book a Cargo Truck (Select Vehicle & Offer Fare)</h2>
+      <form onsubmit="createBooking(event)">
+        <div class="form-group">
+          <label>Pickup City / Location</label>
+          <input type="text" id="pickupInput" placeholder="e.g. Lahore" required />
+        </div>
+        <div class="form-group">
+          <label>Drop-off City / Location</label>
+          <input type="text" id="dropInput" placeholder="e.g. Islamabad" required />
+        </div>
+        <div class="form-group">
+          <label>Select Cargo Vehicle</label>
+          <select id="vehicleSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label>Your Fare Offer (PKR)</label>
+          <input type="number" id="fareInput" placeholder="e.g. 25000" min="500" required />
+        </div>
+        <button type="submit" class="btn-primary">Post Cargo Booking</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MY BOOKINGS -->
+  <section id="bookingsSec" class="hidden">
+    <div class="card">
+      <h2 style="margin-bottom:12px;">My Bookings & Driver Offers</h2>
+      <div id="myBookingsList"></div>
+    </div>
+  </section>
+
+  <!-- DRIVER PANEL -->
+  <section id="driverSec" class="hidden">
+    <div class="card">
+      <h2 style="margin-bottom:12px;">Driver Panel — Live Cargo Requests</h2>
+      <div id="driverBookingsList"></div>
+    </div>
+  </section>
+
+  <!-- AUTH CARD (One-time Sign Up OR Login with ONLY username & password on new device) -->
+  <section id="authSec" class="hidden">
+    <div class="card" id="signupBox">
+      <h2 style="margin-bottom:10px;">One-Time Sign Up</h2>
+      <p style="color:var(--muted);margin-bottom:12px;">Sign up once on your device. You only need to log in if you open the app on another mobile device.</p>
+      <form onsubmit="handleSignup(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUsername" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPassword" required />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="regRole">
+            <option value="customer">Customer</option>
+            <option value="driver">Driver</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Create Account</button>
+        <button type="button" class="btn-outline" onclick="switchAuthMode('login')">Already have account? Login</button>
+      </form>
+    </div>
+
+    <div class="card hidden" id="loginBox">
+      <h2 style="margin-bottom:10px;">Login (Another Device)</h2>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUsername" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required />
+        </div>
+        <button type="submit" class="btn-primary">Login</button>
+        <button type="button" class="btn-outline" onclick="switchAuthMode('signup')">New user? One-Time Sign Up</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>PakCargoHub</strong> · Cargo transportation only · 2.5% commission on completed trips · Prohibited cargo strictly banned.
+    </div>
+    <div>Privacy Policy · © 2026 PakCargoHub</div>
+  </div>
+</footer>
+
+<script>
+  const FIREBASE_URL = "https://pakcargogo-default-rtdb.firebaseio.com";
+  const VEHICLES = [
+    "Suzuki Pickup (1 ton)",
+    "Dala / Pickup (2 ton)",
+    "Mini Truck (Shehzore) (3 ton)",
+    "Mazda (4 ton)",
+    "Shahzor (5 ton)",
+    "6 Wheeler Truck (7 ton)",
+    "10 Wheeler Truck (12 ton)",
+    "12 Wheeler Truck (18 ton)",
+    "Heavy Truck (25 ton)",
+    "Container 20ft (15 ton)",
+    "Trailer (35 ton)",
+    "Flatbed Trailer (30 ton)",
+    "Refrigerated Truck (8 ton)",
+    "Dumper (20 ton)",
+    "Tanker (18,000 L)"
+  ];
+
+  let lang = localStorage.getItem("pch_lang") || "en";
+  let currentUser = JSON.parse(localStorage.getItem("pch_current_user") || "null");
+  let bookings = JSON.parse(localStorage.getItem("pch_bookings") || "[]");
+
+  function notify(msg) {
+    const el = document.getElementById("statusBanner");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    setTimeout(() => el.classList.add("hidden"), 4000);
+  }
+
+  function showSection(secId) {
+    ["homeSec", "bookSec", "bookingsSec", "driverSec", "authSec"].forEach(id => {
+      document.getElementById(id).classList.toggle("hidden", id !== secId);
+    });
+    renderBookings();
+  }
+
+  function openAuthModal() {
+    showSection("authSec");
+    switchAuthMode(currentUser ? "login" : "signup");
+  }
+
+  function switchAuthMode(mode) {
+    document.getElementById("signupBox").classList.toggle("hidden", mode !== "signup");
+    document.getElementById("loginBox").classList.toggle("hidden", mode !== "login");
+  }
+
+  function toggleLang() {
+    lang = lang === "en" ? "ur" : "en";
+    localStorage.setItem("pch_lang", lang);
+    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+    document.getElementById("langBtn").textContent = lang === "ur" ? "English" : "اردو";
+    document.getElementById("heroTitle").textContent = lang === "ur" ? "آپ کا کرایہ۔ آپ کی کارگو گاڑی۔" : "Your fare. Your truck.";
+  }
+
+  async function syncFirebase(path, method, data) {
+    try {
+      await fetch(`${FIREBASE_URL}/${path}.json`, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: data ? JSON.stringify(data) : undefined
+      });
+    } catch (e) {
+      // Offline / local fallback handled cleanly
+    }
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    const username = document.getElementById("regUsername").value.trim();
+    const password = document.getElementById("regPassword").value;
+    const role = document.getElementById("regRole").value;
+    const userObj = { username, password, role, signedUpOnce: true };
+
+    localStorage.setItem("pch_current_user", JSON.stringify(userObj));
+    localStorage.setItem("pch_user_" + username, JSON.stringify(userObj));
+    currentUser = userObj;
+    updateAuthButton();
+    await syncFirebase(`users/${encodeURIComponent(username)}`, "PUT", userObj);
+    notify("PakCargoHub account created and saved on this device.");
+    showSection("homeSec");
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    let found = JSON.parse(localStorage.getItem("pch_user_" + username) || "null");
+    if (!found) {
+      try {
+        const res = await fetch(`${FIREBASE_URL}/users/${encodeURIComponent(username)}.json`);
+        if (res.ok) found = await res.json();
+      } catch (err) {}
+    }
+
+    if (found && found.password === password) {
+      localStorage.setItem("pch_current_user", JSON.stringify(found));
+      currentUser = found;
+      updateAuthButton();
+      notify("Logged in successfully to PakCargoHub.");
+      showSection("homeSec");
+    } else {
+      notify("Invalid username or password.");
+    }
+  }
+
+  function updateAuthButton() {
+    const btn = document.getElementById("authNavBtn");
+    btn.textContent = currentUser ? `@${currentUser.username}` : "Sign up";
+  }
+
+  function renderVehicles() {
+    const grid = document.getElementById("vehiclesGrid");
+    const select = document.getElementById("vehicleSelect");
+    grid.innerHTML = "";
+    select.innerHTML = "";
+
+    VEHICLES.forEach((v, idx) => {
+      const card = document.createElement("div");
+      card.className = "vehicle-card";
+      card.innerHTML = `<div><span class="badge">#${idx + 1}</span><h3 style="margin-top:6px;">${v}</h3></div>
+        <button class="btn-outline" onclick="selectVehicleForBooking('${v.replace(/'/g, "\\'")}')">Select Vehicle</button>`;
+      grid.appendChild(card);
+
+      const opt = document.createElement("option");
+      opt.value = v;
+      opt.textContent = v;
+      select.appendChild(opt);
+    });
+  }
+
+  function selectVehicleForBooking(vehicleName) {
+    document.getElementById("vehicleSelect").value = vehicleName;
+    showSection("bookSec");
+  }
+
+  async function createBooking(e) {
+    e.preventDefault();
+    const booking = {
+      id: "PCH-" + Date.now(),
+      pickup: document.getElementById("pickupInput").value.trim(),
+      drop: document.getElementById("dropInput").value.trim(),
+      vehicle: document.getElementById("vehicleSelect").value,
+      fare: Number(document.getElementById("fareInput").value),
+      customer: currentUser ? currentUser.username : "Guest",
+      status: "open",
+      offers: []
+    };
+
+    bookings.unshift(booking);
+    localStorage.setItem("pch_bookings", JSON.stringify(bookings));
+    await syncFirebase(`bookings/${booking.id}`, "PUT", booking);
+    e.target.reset();
+    notify("Booking posted on PakCargoHub without weight requirement.");
+    showSection("bookingsSec");
+  }
+
+  async function sendOffer(bookingId) {
+    const offerInput = document.getElementById("offer-" + bookingId);
+    const amount = Number(offerInput.value);
+    if (!amount) return;
+
+    const b = bookings.find(item => item.id === bookingId);
+    if (!b) return;
+    b.offers.push({ driver: currentUser ? currentUser.username : "Driver", amount });
+    localStorage.setItem("pch_bookings", JSON.stringify(bookings));
+    await syncFirebase(`bookings/${b.id}`, "PUT", b);
+    notify("Offer sent to customer.");
+    renderBookings();
+  }
+
+  async function completeTrip(bookingId, finalFare) {
+    const b = bookings.find(item => item.id === bookingId);
+    if (!b) return;
+    b.status = "completed";
+    b.finalFare = finalFare;
+    b.commission2_5 = Number((finalFare * 0.025).toFixed(2));
+    localStorage.setItem("pch_bookings", JSON.stringify(bookings));
+    await syncFirebase(`bookings/${b.id}`, "PUT", b);
+    notify(`Trip completed. 2.5% commission: PKR ${b.commission2_5}`);
+    renderBookings();
+  }
+
+  function renderBookings() {
+    const myList = document.getElementById("myBookingsList");
+    const drvList = document.getElementById("driverBookingsList");
+    myList.innerHTML = "";
+    drvList.innerHTML = "";
+
+    if (!bookings.length) {
+      myList.innerHTML = "<p>No bookings yet.</p>";
+      drvList.innerHTML = "<p>No open cargo requests right now.</p>";
+      return;
+    }
+
+    bookings.forEach(b => {
+      const commission = ((b.finalFare || b.fare) * 0.025).toFixed(2);
+      const offersHtml = (b.offers || []).map(o => `<li>${o.driver}: PKR ${o.amount}</li>`).join("");
+
+      const cardHtml = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <strong>${b.id} · ${b.vehicle}</strong>
+            <span class="badge">${b.status.toUpperCase()}</span>
+          </div>
+          <p style="margin-top:6px;">${b.pickup} → ${b.drop} | Fare: <strong>PKR ${b.finalFare || b.fare}</strong> | 2.5% Commission: <strong>PKR ${commission}</strong></p>
+          <ul style="margin:8px 0 0 18px;">${offersHtml || "<li>No driver offers yet</li>"}</ul>
+        </div>
+      `;
+      myList.innerHTML += cardHtml;
+
+      const drvCard = document.createElement("div");
+      drvCard.className = "card";
+      drvCard.innerHTML = `
+        <strong>${b.id} · ${b.vehicle}</strong>
+        <p>${b.pickup} → ${b.drop} | Customer Offer: <strong>PKR ${b.fare}</strong></p>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <input type="number" id="offer-${b.id}" placeholder="Counter fare (PKR)" style="max-width:180px;" />
+          <button class="btn-primary" onclick="sendOffer('${b.id}')">Send Offer</button>
+          ${b.status !== "completed" ? `<button class="btn-outline" onclick="completeTrip('${b.id}', ${b.fare})">Mark Completed (2.5%)</button>` : ""}
+        </div>
+      `;
+      drvList.appendChild(drvCard);
+    });
+  }
+
+  renderVehicles();
+  updateAuthButton();
+  renderBookings();
+  if (lang === "ur") toggleLang();
+  function autoFilterDriverPanelNow() {
+  const drvList = document.getElementById("driverBookingsList");
+  if (!drvList || !Array.isArray(bookings)) return;
+
+  drvList.innerHTML = "";
+  const activeOnly = bookings.filter(
+    b => String((b && b.status) || "").trim().toLowerCase() !== "completed"
+  );
+
+  if (!activeOnly.length) {
+    drvList.innerHTML = "<p>No active cargo requests right now.</p>";
+    return;
+  }
+
+  activeOnly.forEach(b => {
+    const drvCard = document.createElement("div");
+    drvCard.className = "card";
+    drvCard.innerHTML = `
+      <strong>${b.id} · ${b.vehicle}</strong>
+      <p>${b.pickup} → ${b.drop} | Customer Offer: <strong>PKR ${b.fare}</strong></p>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <input type="number" id="offer-${b.id}" placeholder="Counter fare (PKR)" style="max-width:180px;" />
+        <button class="btn-primary" onclick="sendOffer('${b.id}')">Send Offer</button>
+      </div>
+    `;
+    drvList.appendChild(drvCard);
+  });
+}
+
+const _oldRenderBookings = typeof renderBookings === "function" ? renderBookings : null;
+renderBookings = function () {
+  if (_oldRenderBookings) _oldRenderBookings();
+  autoFilterDriverPanelNow();
+};
+autoFilterDriverPanelNow();
+  function addCompleteButtonToDriverCards() {
+  const drvList = document.getElementById("driverBookingsList");
+  if (!drvList || !Array.isArray(bookings)) return;
+
+  drvList.querySelectorAll(".card").forEach(card => {
+    const text = card.innerText || "";
+    const match = text.match(/PCH-\d+/);
+    if (!match) return;
+    const id = match[0];
+    const b = bookings.find(item => item.id === id);
+    if (!b || String(b.status || "").toLowerCase() === "completed") return;
+    if (card.querySelector(".pch-drv-complete-btn")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-outline pch-drv-complete-btn";
+    btn.style.marginTop = "10px";
+    btn.style.marginLeft = "8px";
+    btn.textContent = "Mark Completed";
+        btn.onclick = () => completeTrip(b.id, b.finalFare || b.fare);
+    card.appendChild(btn);
+  });
+}
+
+const _prevRender = renderBookings;
+renderBookings = function () {
+  _prevRender();
+  addCompleteButtonToDriverCards();
+};
+addCompleteButtonToDriverCards();
+</script>
+</body>
+</html>
